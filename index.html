@@ -11,9 +11,19 @@ a.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:
 .t{background:linear-gradient(180deg,#22894A,#14592F)}.e{background:linear-gradient(180deg,#2F4A73,#1B2A41)}.g{background:#fff;color:#2F4A73!important;border:2px solid #2F4A73;min-height:52px!important;font-size:1rem!important;box-shadow:none!important}
 pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #DDE2E8;border-radius:12px;padding:12px;font:14px/1.45 system-ui,sans-serif;max-height:45vh;overflow:auto}
 .n{color:#5B6675;font-size:.9rem}
+/* print mode: #k=print&l=en|ru&b=text */
+body.pr{background:#fff}.pr .w{max-width:760px}.pr #s,.pr #btns,.pr .n,.pr #m{display:none}.pr #h{display:none}
+#sheet h1{font-size:1.35rem;margin:0}#sheet .dt{margin:2px 0 0;color:#5B6675;font-size:.9rem;font-weight:700}
+#sheet .dec{font-size:1.45rem;font-weight:800;border:2px solid #1B2A41;border-radius:10px;padding:8px 10px;margin:10px 0 6px}
+#sheet h2{font-size:1.08rem;margin:12px 0 4px;color:#0F766E}#sheet p{margin:4px 0}#sheet ol{margin:4px 0;padding-left:24px}#sheet li{margin:4px 0}
+#sheet .ck{display:flex;gap:8px;align-items:flex-start}#sheet .ck i{flex:none;width:18px;height:18px;margin-top:2px;border:2px solid #334155;border-radius:4px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.8rem;line-height:1}
+#sheet{overflow-wrap:anywhere}
+button.go{width:100%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:16px;color:#fff;font:inherit;font-weight:800;font-size:1.2rem;margin:10px 0 18px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+@media print{button.go{display:none}.pr .w{max-width:none;padding:0}#sheet{font-size:10.5pt;line-height:1.3}#sheet .dec{font-size:15pt}#sheet h1{font-size:14pt}#sheet h2{font-size:11.5pt;margin:7px 0 2px}#sheet p,#sheet li{margin:2px 0}#sheet .cks{columns:2;column-gap:18px}#sheet .ck{break-inside:avoid}@page{margin:10mm}}
 </style></head><body><div class="w">
 <h1 id="h">Send plan info</h1><p class="sub" id="s"></p>
 <div id="btns"></div>
+<div id="sheet"></div>
 <p class="n">Message:</p><pre id="m"></pre>
 <p class="n">Nothing is stored here — the message travels inside the link. RGB Insurance.</p>
 </div>
@@ -24,6 +34,18 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid 
   var iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var phone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   document.getElementById('m').textContent=b;
+  if(k==='print'){ /* a clean page to print: nothing is sent anywhere, the text is only in the link */
+    var ru=h.get('l')==='ru', one=h.get('m')!=='all', S=document.getElementById('sheet'), esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+    document.body.className='pr'; document.title=ru?'Печать':'Print';
+    var lines=b.split('\n'), out='', inl=false, n=0, close=function(){ if(inl){out+='</ol>';inl=false;} };
+    lines.forEach(function(x,i){ if(i===0){ out+='<h1>'+esc(x)+'</h1><p class="dt">'+esc(new Date().toLocaleDateString(ru?'ru-RU':'en-US',{month:'long',day:'numeric',year:'numeric'}))+'</p>'; return; }
+      if(!x){ close(); return; } n++; var m=x.match(/^(\d+)\. (.*)$/), c=x.match(/^\[( |x)\] (.*)$/);
+      if(m){ if(!inl){out+='<ol>';inl=true;} out+='<li value="'+m[1]+'">'+esc(m[2])+'</li>'; return; } close();
+      if(c) out+='<p class="ck"><i>'+(c[1]==='x'?'✓':'')+'</i><span>'+esc(c[2])+'</span></p>'; else if(n===1&&one) out+='<p class="dec">'+esc(x)+'</p>'; else if(/:$/.test(x)&&x.length<70) out+='<h2>'+esc(x)+'</h2>'; else out+='<p>'+esc(x)+'</p>'; });
+    close(); out=out.replace(/((?:<p class="ck">.*?<\/p>)+)/,'<div class="cks">$1</div>');
+    var pb=document.createElement('button'); pb.className='go e'; pb.type='button'; pb.textContent=ru?'Печать':'Print'; pb.onclick=function(){ window.print(); };
+    S.innerHTML=out; S.parentNode.insertBefore(pb,S);
+    setTimeout(function(){ try{ window.print(); }catch(x){} },500); return; }
   var sms='sms:'+(iOS?'&':'?')+'body='+e(b);
   var mailto='mailto:'+to+'?subject='+e(s)+'&body='+e(b).replace(/%0A/g,'%0D%0A');
   var gmail='https://mail.google.com/mail/?view=cm&fs=1'+(to?'&to='+e(to):'')+'&su='+e(s)+'&body='+e(b);
